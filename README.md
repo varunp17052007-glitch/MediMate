@@ -24,7 +24,7 @@ Download the files and open `index.html` in a browser. Click
 "Load demo data" to see sample data.
 
 ## Live demo
-[paste your GitHub Pages link here]
+Visit : https://varunp17052007-glitch.github.io/MediMate/
 
 ## Disclaimer
 MediMate is a reminder tool, not medical advice. It does not replace a
