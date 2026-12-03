@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediMate – Medication Reminder Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div>
+      <h1>MediMate</h1>
+      <p class="tag">Never miss a dose. Keep your caregiver in the loop.</p>
+    </div>
+    <div class="tools app-only">
+      <button id="btnTheme" class="btn ghost sm" data-act="theme" aria-label="Switch between light and dark mode">Dark mode</button>
+      <button id="btnNotify" class="btn ghost sm" data-act="notify">Turn on alerts</button>
+      <button id="btnDemo" class="btn ghost sm" data-act="demo">Load demo data</button>
+      <button id="btnReset" class="btn ghost sm" data-act="reset">Clear all data</button>
+    </div>
+  </header>
+
+  <p class="disclaimer" role="note"><strong>Not medical advice.</strong> MediMate is a reminder tool. It does not replace your doctor or pharmacist. Never change a dose without asking them first.</p>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <nav class="tabs app-only" aria-label="Sections">
+    <button class="tab" data-act="tab" data-view="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg><span>Today</span></button>
+    <button class="tab" data-act="tab" data-view="meds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a5 5 0 0 1-7-7l8-8a5 5 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/></svg><span>Medicines</span></button>
+    <button class="tab" data-act="tab" data-view="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Insights</span></button>
+    <button class="tab" data-act="tab" data-view="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Assistant</span></button>
+    <button class="tab" data-act="tab" data-view="caregiver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg><span>Caregiver view</span></button>
+  </nav>
+
+  <main id="main">
+    <!-- TODAY -->
+    <section class="view app-only" id="view-today">
+      <div class="hero">
+        <div class="next">
+          <p class="greet" id="greet"></p>
+          <p class="nlabel" id="nextLabel">Next dose</p>
+          <p class="big" id="nextTime">–</p>
+          <p class="nname" id="nextName">Nothing scheduled</p>
+          <div id="nextActions" class="row"></div>
+        </div>
+        <div class="ring" role="img" aria-label="Today's progress">
+          <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+            <circle id="ringFg" class="fg" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+          <div class="txt"><span id="ringText">0/0</span><small>taken</small></div>
+        </div>
+      </div>
+      <h2 class="dayhead">Today <span class="sub"><span id="todayDate"></span> · <span id="todaySummary"></span></span></h2>
+      <div id="todayList" class="list"></div>
+    </section>
+
+    <!-- MEDICINES -->
+    <section class="view app-only" id="view-meds" hidden>
+      <h2 id="formTitle">Add a medicine</h2>
+      <form id="medForm" class="card form" novalidate>
+        <input type="hidden" id="medId">
+        <label for="fName">Medicine name</label>
+        <input id="fName" maxlength="60" placeholder="e.g. Metformin" required>
+        <label for="fDose">Dose</label>
+        <input id="fDose" maxlength="40" placeholder="e.g. 500 mg or 1 tablet" required>
+        <label for="fFreq">How often</label>
+        <select id="fFreq">
+          <option value="once">Once daily (8:00 AM)</option>
+          <option value="twice">Twice daily (8:00 AM, 8:00 PM)</option>
+          <option value="thrice">Three times daily (8 AM, 2 PM, 8 PM)</option>
+          <option value="custom">Custom times</option>
+        </select>
+        <div id="customWrap" hidden>
+          <label for="fTimes">Custom times (24-hour, comma separated)</label>
+          <input id="fTimes" placeholder="07:30, 13:00, 21:00">
+        </div>
+        <label for="fStart">Start date</label>
+        <input id="fStart" type="date" required>
+        <label for="fNotes">Notes (optional)</label>
+        <textarea id="fNotes" rows="2" maxlength="200" placeholder="e.g. Take with food"></textarea>
+        <p id="formError" class="error" role="alert" hidden></p>
+        <div class="row">
+          <button class="btn primary" type="submit" id="btnSave">Save medicine</button>
+          <button class="btn ghost" type="button" data-act="cancelEdit" id="btnCancel" hidden>Cancel</button>
+        </div>
+      </form>
+      <h2>Your medicines</h2>
+      <div id="medList" class="list"></div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section class="view app-only" id="view-insights" hidden>
+      <h2>Adherence insights</h2>
+      <div class="stats">
+        <div class="stat" id="tilePct"><span class="num" id="statPct">–</span><span>weekly adherence</span></div>
+        <div class="stat streak"><span class="num" id="statStreak">0</span><span><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2-1-3 0-5 1-8z"/></svg> day streak</span></div>
+      </div>
+      <div class="panel">
+        <h3>This week at a glance</h3>
+        <div id="blisterWrap"></div>
+        <p class="legend"><i class="c ok"></i> taken <i class="c no"></i> missed</p>
+      </div>
+      <div class="panel">
+        <h3>Taken vs missed, last 7 days</h3>
+        <canvas id="chart" height="220" aria-label="Bar chart of taken and missed doses for the last 7 days" role="img"></canvas>
+        <p id="chartFallback" class="empty" hidden>Chart could not load (offline?). Your numbers are still shown above.</p>
+      </div>
+      <div class="panel"><h3>What we noticed</h3><ul id="insightList" class="insights"></ul></div>
+    </section>
+
+    <!-- ASSISTANT -->
+    <section class="view app-only" id="view-chat" hidden>
+      <h2>MediMate assistant</h2>
+      <div class="card chat">
+        <div id="chatLog" class="chatlog" role="log" aria-live="polite"></div>
+        <div class="chips">
+          <button class="chip" data-act="chip">What's next?</button>
+          <button class="chip" data-act="chip">I missed a dose</button>
+          <button class="chip" data-act="chip">Show my adherence</button>
+          <button class="chip" data-act="chip">Add medicine</button>
+        </div>
+        <form id="chatForm" class="row">
+          <label for="chatInput" class="sr">Message</label>
+          <input id="chatInput" autocomplete="off" placeholder="Type a message…">
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- CAREGIVER (also used for shared links) -->
+    <section class="view" id="view-caregiver" hidden>
+      <h2>Caregiver summary <span class="badge">Read-only</span></h2>
+      <div id="shareNote" class="sub" hidden>You are viewing a shared snapshot. It does not update automatically.</div>
+      <div class="card app-only">
+        <label for="patientName">Patient name (shown on the summary)</label>
+        <input id="patientName" maxlength="40" placeholder="e.g. Grandma Asha">
+        <div class="row">
+          <button class="btn primary" data-act="copyLink">Copy share link</button>
+          <button class="btn ghost" data-act="print">Print</button>
+        </div>
+      </div>
+      <div id="caregiverBody"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
